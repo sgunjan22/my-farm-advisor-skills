@@ -58,6 +58,15 @@ This subskill ships the scripts that build the data-pipeline reports and
 posters. Each runtime host creates its own virtualenv inside the data tree on
 first run; the scripts auto-bootstrap that environment before continuing.
 
+## Grower web map
+
+`grower-web-map/` turns an installed runtime's grower tree into one lightweight
+interactive Leaflet map per grower: actual field polygons over Esri World
+Imagery, click-through grower/farm/field metadata, and a sidebar field list
+that zooms to each field. The generator is stdlib-only and writes runtime
+output to `growers/<grower>/derived/reports/<grower>_map.html`. Install and run
+commands are in [`grower-web-map/GUIDE.md`](grower-web-map/GUIDE.md).
+
 ## Quick start
 
 ```bash
