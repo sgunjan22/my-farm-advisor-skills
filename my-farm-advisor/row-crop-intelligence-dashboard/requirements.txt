@@ -2,3 +2,6 @@ pandas==3.1.2
 geopandas==1.2.1
 plotly==7.3.0
 shapely==2.2.0
+rasterio==1.5.2
+pyproj==3.8.0
+numpy==2.5.5

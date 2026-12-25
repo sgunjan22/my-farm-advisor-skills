@@ -486,6 +486,14 @@ def kpi(label, value, note=""):
     """
 
 
+from generate_soil_charts import (
+    create_soil_figures,
+    create_soil_cards,
+    create_soil_table,
+    create_soil_insights,
+)
+
+
 def generate_dashboard(data_dir, output):
 
     summary, weather, boundaries = load_data(data_dir)
@@ -549,7 +557,69 @@ def generate_dashboard(data_dir, output):
         create_crop_chart(valid)
     ]
 
-    charts = [chart_html(f) for f in figures]
+    soil_section = ""
+    soil_insights = ""
+
+    soil_path = data_dir / "soilgrids_field_summary.csv"
+    profile_path = data_dir / "soilgrids_depth_profile.csv"
+
+    if soil_path.exists() and profile_path.exists():
+
+        soil = pd.read_csv(soil_path)
+        profile = pd.read_csv(profile_path)
+
+        if not soil.empty and not profile.empty:
+
+            soil_figures = create_soil_figures(profile)
+
+            figures.extend(soil_figures)
+
+            soil_charts = "".join(
+                '<div class="panel">' + chart_html(fig) + '</div>'
+                for fig in soil_figures
+            )
+
+            soil_cards = create_soil_cards(soil, kpi)
+
+            soil_table_html = create_soil_table(soil)
+
+            soil_insights = (
+                '<div class="panel">'
+                '<h3>Soil-specific decision support</h3>'
+                + create_soil_insights(soil, profile)
+                + '</div>'
+            )
+
+            soil_section = (
+                '<h3>SoilGrids field characteristics</h3>'
+                '<p>Modelled soil estimates for the upper 30 cm. '
+                'Native source resolution: 250 metres.</p>'
+                '<div style="display:grid;'
+                'grid-template-columns:repeat(auto-fit,minmax(180px,1fr));'
+                'gap:16px;margin-bottom:20px">'
+                + soil_cards
+                + '</div>'
+                '<div class="chart-grid">'
+                + soil_charts
+                + '</div>'
+                '<div class="panel table-container">'
+                '<h3>Field-level soil summary (0–30 cm)</h3>'
+                + soil_table_html
+                + '</div>'
+                '<div class="panel">'
+                '<h3>Soil methodology and limitations</h3>'
+                '<p>Raster values are weighted by their intersection '
+                'area with each field polygon. Depth summaries use '
+                'layer thicknesses of 5, 10 and 15 cm.</p>'
+                '<p>SoilGrids estimates are static model predictions, '
+                'not annual measurements or laboratory results. '
+                'Full raster coverage does not imply prediction accuracy. '
+                'The pH summary is a descriptive weighted average. '
+                'Organic carbon is concentration, not carbon stock.</p>'
+                '</div>'
+            )
+
+    charts = [chart_html(f) for f in figures[:9]]
 
     insights = generate_insights(valid)
 
@@ -601,7 +671,7 @@ def generate_dashboard(data_dir, output):
     else:
         soil_note = (
             "<p>SSURGO soil attributes are unavailable. "
-            "No soil health values have been imputed. "
+            "No missing SSURGO values have been imputed. "
             "Heavy-rain exposure is provided as a "
             "weather-based sustainability proxy.</p>"
         )
@@ -880,8 +950,11 @@ soil organic matter or soil health.</p>
 <div class="warning">{soil_note}</div>
 </div>
 
+{soil_section}
+
 <h2 id="insights">05. Agricultural decision support</h2>
     <div class="panel">{insights}</div>
+    {soil_insights}
 
 <div class="panel">
 <p>Compare vegetation observations with rainfall,
@@ -909,7 +982,12 @@ soil amendment or drainage recommendations.</p>
 <p>Weather: NASA POWER daily observations.</p>
 <p>Vegetation: Sentinel-2 NDVI seasonal metrics.</p>
 <p>Crop classification: Assignment 3 CDL analysis.</p>
-<p>Soil: USDA SSURGO, where available.</p>
+<p>Soil: ISRIC SoilGrids modelled soil properties
+at 250 m native resolution, where available.
+USDA SSURGO attributes are retained separately
+when available.</p>
+<p>SoilGrids properties are static field characteristics,
+not annually measured soil conditions.</p>
 
 <p>Observed NDVI is not a direct yield measurement.
 Associations are descriptive and do not establish

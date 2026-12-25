@@ -28,7 +28,7 @@ Use this workflow when the user requests:
 1. Validate the runtime and grower.
 2. Discover registered farms and fields.
 3. Load field boundaries and weather data.
-4. Integrate available seasonal metrics and soil data.
+4. Process available SoilGrids rasters and integrate static soil characteristics with seasonal metrics.
 5. Calculate sustainability and data-quality indicators.
 6. Generate interactive visualizations.
 7. Generate data-driven agricultural insights.
@@ -61,3 +61,19 @@ locations, execution summary and known limitations.
 
 This is a nested workflow within the my-farm-advisor
 skill.
+
+
+## SoilGrids processing
+
+The reusable dashboard workflow automatically processes
+available SoilGrids rasters for registered grower fields.
+
+Use download_soilgrids.py to acquire missing raster layers.
+
+Keep raw raster data in runtime field directories.
+
+Distinguish modelled SoilGrids estimates from measured
+soil properties and SSURGO attributes.
+
+Do not interpret static soil characteristics as
+annual soil trends or causal explanations of NDVI changes.

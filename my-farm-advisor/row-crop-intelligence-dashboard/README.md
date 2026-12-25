@@ -105,12 +105,12 @@ output directory.
 
 The validation dataset contains one registered field,
 230.3 acres, 1826 daily weather records, five seasonal
-records and nine dashboard visualizations.
+records and 13 interactive dashboard visualizations.
 
 ## Limitations
 
 - USDA SSURGO polygon and point queries timed out.
-  Soil attributes were therefore unavailable.
+  ISRIC SoilGrids was successfully integrated as an alternative.
 - Missing soil measurements were not imputed.
 - Heavy-rain exposure is an environmental sustainability
   proxy, not a direct measurement of soil health.
@@ -130,3 +130,47 @@ in the runtime directory rather than the Git repository.
 - DASHBOARD_INFO.md
 - AI_USAGE.md
 - SKILL.md
+
+
+## SoilGrids integration
+
+ISRIC SoilGrids provides modelled soil properties
+at a native spatial resolution of 250 metres.
+
+The demonstration field contains 18 raster layers,
+covering six properties at three depth intervals:
+0-5, 5-15 and 15-30 cm.
+
+### Soil processing scripts
+
+- `src/download_soilgrids.py`: Download soil rasters.
+- `src/prepare_soilgrids_data.py`: Calculate field statistics.
+- `src/prepare_grower_soil.py`: Process registered grower fields.
+- `src/generate_soil_charts.py`: Generate soil visualizations.
+
+Download soil data for a registered field using:
+
+    python src/download_soilgrids.py --field-path "$FIELD"
+
+FIELD must point to the registered runtime field directory.
+
+The existing run_dashboard.py command automatically
+processes available SoilGrids rasters.
+
+### Additional outputs
+
+- soilgrids_depth_profile.csv
+- soilgrids_field_summary.csv
+- Enhanced integrated_field_summary.csv
+
+The demonstration dashboard contains:
+
+- 1 registered field covering 230.3 acres.
+- 5 growing seasons (2021-2025).
+- 1,826 daily weather records.
+- 18 soil depth profile records.
+- 42 integrated attributes.
+- 13 interactive visualizations.
+
+SoilGrids estimates are static model predictions,
+not annual measurements or laboratory results.

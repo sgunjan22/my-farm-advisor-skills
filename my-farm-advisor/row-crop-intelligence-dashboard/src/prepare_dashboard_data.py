@@ -242,6 +242,23 @@ def prepare_data(runtime, grower, summary_path, output):
         output / "daily_weather.csv", index=False
     )
 
+
+    # Integrate static SoilGrids field characteristics.
+    soilgrids_path = output / "soilgrids_field_summary.csv"
+
+    if soilgrids_path.exists():
+        soilgrids = pd.read_csv(soilgrids_path)
+
+        if not soilgrids.empty:
+            integrated = integrated.merge(
+                soilgrids,
+                on="field_id",
+                how="left",
+                validate="many_to_one"
+            )
+
+            print("SoilGrids fields:", len(soilgrids))
+
     integrated.to_csv(
         output / "integrated_field_summary.csv",
         index=False
@@ -255,7 +272,7 @@ def prepare_data(runtime, grower, summary_path, output):
     ))
     print("Weather records:", len(weather))
     print("Season records:", len(seasons))
-    print("Soil records:", len(soil))
+    print("SSURGO records:", len(soil))
     print("Integrated records:", len(integrated))
 
     missing = set(field_metadata["field_id"]) - set(

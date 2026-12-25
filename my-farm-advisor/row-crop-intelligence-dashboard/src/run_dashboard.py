@@ -68,6 +68,20 @@ def main():
     print(f"Runtime: {runtime}", flush=True)
     print(f"Output: {output}", flush=True)
 
+
+    print("\nSTEP 0: Preparing SoilGrids data", flush=True)
+
+    subprocess.run(
+        [
+            sys.executable,
+            str(src / "prepare_grower_soil.py"),
+            "--runtime", str(runtime),
+            "--grower", args.grower,
+            "--output", str(output)
+        ],
+        check=True
+    )
+
     print("\nSTEP 1: Preparing integrated data", flush=True)
 
     subprocess.run(

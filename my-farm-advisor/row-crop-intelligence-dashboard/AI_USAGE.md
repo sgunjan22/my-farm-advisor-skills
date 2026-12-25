@@ -45,3 +45,29 @@ relationships are explicitly documented.
 
 Further validation is required for multi-field
 operation and agronomic decision-making.
+
+
+## SoilGrids enhancement
+
+ChatGPT assisted with:
+
+- Alternative soil data source identification.
+- WCS raster acquisition.
+- Polygon intersection area weighting.
+- Scientific unit conversions.
+- Depth-weighted soil summaries.
+- Grower-level soil processing.
+- Soil visualizations and analytical insights.
+- Documentation updates.
+
+The project author executed the scripts in Codespaces
+and inspected the calculated soil statistics.
+
+All 18 raster layers were acquired successfully.
+Field coverage and soil texture totals were checked.
+
+The complete workflow generated 13 charts and an
+integrated dataset containing 42 attributes.
+
+AI-assisted agricultural interpretations are descriptive
+and require field verification.

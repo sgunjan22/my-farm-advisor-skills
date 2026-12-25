@@ -33,10 +33,10 @@ The analysis covers five growing seasons from
 | Vegetation metrics | Sentinel-2 | NDVI monitoring |
 | Crop composition | USDA Cropland Data Layer | Dominant crop identification |
 | Seasonal metrics | Assignment 3 | Integrated historical analysis |
-| Soil attributes | USDA SSURGO | Intended soil characterization |
+| Soil attributes | ISRIC SoilGrids | Modelled soil characterization |
 
-The SSURGO queries timed out. Soil attributes are
-unavailable in the demonstration dataset.
+The SSURGO queries timed out. SoilGrids was successfully
+integrated as an alternative soil data source.
 
 ## 4. Data preparation
 
@@ -196,7 +196,7 @@ agronomic prescriptions.
 - One real field is available for demonstration.
 - Cross-field performance rankings cannot be
   established using this dataset.
-- Soil data acquisition was unsuccessful.
+- SSURGO acquisition was unsuccessful; SoilGrids was integrated.
 - Satellite observation coverage varies by season.
 - NASA POWER weather represents gridded estimates.
 - Crop composition varies between seasons.
@@ -208,7 +208,7 @@ agronomic prescriptions.
 ## 9. Future enhancements
 
 - Validate the workflow across multiple real fields.
-- Integrate verified SSURGO soil attributes.
+- Compare SoilGrids estimates with verified SSURGO attributes.
 - Add interactive field and season filters.
 - Incorporate crop-specific phenological stages.
 - Integrate soil moisture and yield observations.
@@ -221,3 +221,88 @@ visualization, analytical interpretation, debugging
 and documentation.
 
 See AI_USAGE.md for further information.
+
+
+## SoilGrids analytical findings
+
+Source: https://soilgrids.org/
+
+Native spatial resolution: 250 metres.
+
+Six soil properties were downloaded at three depth
+intervals, producing 18 raster layers with 100%
+valid field coverage.
+
+### Methodology
+
+Raster pixels are intersected with the field polygon.
+Property means are weighted by intersection area.
+
+The 0-30 cm summary uses depth thickness weights
+of 5, 10 and 15 cm.
+
+A minimum coverage threshold of 95% per layer
+is required for combined depth-weighted estimates.
+
+### Field-level soil characteristics
+
+| Property | Estimated value (0-30 cm) |
+|---|---:|
+| Soil pH | 6.239 |
+| Organic carbon | 16.69 g/kg |
+| Bulk density | 1.547 g/cm3 |
+| Sand | 8.081% |
+| Silt | 52.700% |
+| Clay | 39.218% |
+| Texture total | 100.0% |
+| Minimum field coverage | 100.0% |
+
+Estimated soil texture: silty clay loam, close
+to the silty clay classification boundary.
+
+### Soil depth profile
+
+| Depth | pH | Organic carbon (g/kg) | Bulk density (g/cm3) |
+|---|---:|---:|---:|
+| 0-5 cm | 6.380 | 27.884 | 1.361 |
+| 5-15 cm | 6.301 | 17.600 | 1.557 |
+| 15-30 cm | 6.150 | 12.352 | 1.602 |
+
+### Agricultural interpretation
+
+- High silt and clay content suggests potential
+  water retention benefits and drainage concerns.
+- Organic carbon concentration is approximately
+  55.7% lower at 15-30 cm than at 0-5 cm.
+- Bulk density increases with depth, warranting
+  investigation of possible root restriction.
+- Estimated soil pH is slightly acidic.
+- The 27-day dry spell in 2024 highlights the
+  importance of root-zone moisture assessment.
+- Laboratory soil testing should precede amendment
+  and drainage management decisions.
+
+### Additional visualizations
+
+10. Soil texture composition by depth.
+11. Soil organic carbon by depth.
+12. Soil pH by depth.
+13. Soil bulk density by depth.
+
+Four soil KPI cards, a field-level summary table
+and automated soil insights are also included.
+
+### Limitations
+
+- SoilGrids values are modelled estimates.
+- Complete raster coverage does not guarantee accuracy.
+- Soil properties are static, not annual measurements.
+- Depth-weighted pH is a descriptive average.
+- Organic carbon concentration is not carbon stock.
+- Soil characteristics cannot establish the causes
+  of observed NDVI changes.
+- Multi-field execution has not been independently
+  validated beyond the demonstration field.
+- Formal acceptance tests were not executed.
+- Python syntax checks and the complete demonstration
+  workflow were executed successfully.
