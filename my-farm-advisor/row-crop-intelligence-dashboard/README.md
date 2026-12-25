@@ -174,3 +174,20 @@ The demonstration dashboard contains:
 
 SoilGrids estimates are static model predictions,
 not annual measurements or laboratory results.
+
+
+## Live dashboard
+
+The Row Crop Intelligence Dashboard is publicly
+accessible at:
+
+https://farm-dashboard-gs.com
+
+The dashboard is deployed using Cloudflare Workers
+Static Assets and includes 13 interactive visualizations,
+integrated agricultural datasets, SoilGrids analytics
+and automated agricultural decision support.
+
+The hosted dashboard is a standalone HTML snapshot.
+Data updates require regenerating and redeploying
+the dashboard.
