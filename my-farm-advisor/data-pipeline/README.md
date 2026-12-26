@@ -271,3 +271,157 @@ bash -lc 'export DATA_PIPELINE_DATA_ROOT=/absolute/path/to/my-farm-advisor-runti
 
 This ensures every pipeline step (including geopandas/rasterio operations) uses
 the shared environment that lives alongside the replicated scripts.
+
+## Assignment 3: Field-Season Weather & NDVI Storylines
+
+### Skill
+
+Field-Season Weather & NDVI Storylines
+
+A reusable analytical workflow that integrates daily
+weather, annual CDL crop classifications and Sentinel-2
+NDVI observations into aligned seasonal dashboards.
+
+### Selected Field
+
+- Field ID: OSM_1428284928
+- Farm: iowa-demo-farm
+- Location: Southern Iowa, USA
+- Years: 2021-2025
+- Analysis window: March 1 - November 30
+
+### Annual Dominant Crop
+
+| Year | Dominant crop | CDL coverage |
+|---|---|---:|
+| 2021 | Soybeans | 58.33% |
+| 2022 | Soybeans | 64.65% |
+| 2023 | Soybeans | 66.41% |
+| 2024 | Soybeans | 54.82% |
+| 2025 | Corn | 59.98% |
+
+All years contain mixed crop classifications.
+
+### Input Data
+
+Paths below are relative to the runtime data-pipeline
+directory.
+
+Farm root:
+
+    growers/assignment3-grower/farms/iowa-demo-farm/
+
+Inputs under the farm root:
+
+- manifests/field-inventory.csv
+- boundary/field_boundaries.geojson
+- fields/osm-1428284928/weather/daily_weather.csv
+- fields/osm-1428284928/satellite/sentinel/
+- derived/tables/ (annual CDL and NDVI tables)
+
+### Metrics
+
+- Daily and cumulative precipitation indicators
+- Heavy rainfall events
+- Dry spells
+- Minimum, maximum and mean temperature
+- Heat, cold and potential frost events
+- Daily and cumulative growing degree days
+- Field-level NDVI statistics
+- Vegetation changes and observed NDVI peaks
+- Satellite valid-pixel coverage and observation gaps
+- Weather-NDVI temporal associations
+
+### Outputs
+
+Runtime directory:
+
+    outputs/assignment-3/
+
+Annual dashboard images:
+
+    osm-1428284928_2021_storyline.png
+    osm-1428284928_2022_storyline.png
+    osm-1428284928_2023_storyline.png
+    osm-1428284928_2024_storyline.png
+    osm-1428284928_2025_storyline.png
+
+Additional outputs:
+
+- Annual event CSV and JSON files
+- ndvi_quality_summary.csv
+- five_year_season_summary.csv
+
+### Reproduction Instructions
+
+The following commands assume the pipeline has
+already been installed and the selected field's
+weather, CDL and satellite data have been acquired.
+
+Run from the data-pipeline source checkout.
+
+```bash
+BASE="$DATA_PIPELINE_DATA_ROOT/data-pipeline"
+
+PYTHON="$BASE/.venv/bin/python"
+
+export FARM="$BASE/growers/assignment3-grower/farms/iowa-demo-farm"
+
+export OUTPUT="$BASE/outputs/assignment-3"
+
+cd src/scripts/reporting
+
+mkdir -p "$OUTPUT"
+
+for YEAR in 2021 2022 2023 2024 2025
+do
+    "$PYTHON" storyline_ndvi.py \
+        --farm "$FARM" \
+        --field-id OSM_1428284928 \
+        --year "$YEAR" \
+        --min-valid-pct 70 || exit 1
+
+    "$PYTHON" generate_field_storyline.py \
+        --farm "$FARM" \
+        --field-id OSM_1428284928 \
+        --year "$YEAR" \
+        --output-dir "$OUTPUT" \
+        --base-temp 10 \
+        --season-start 03-01 \
+        --season-end 11-30 || exit 1
+done
+
+"$PYTHON" generate_season_summary.py \
+    --farm "$FARM" \
+    --field-id OSM_1428284928 \
+    --years 2021 2022 2023 2024 2025 \
+    --output-dir "$OUTPUT"
+```
+
+### Validation
+
+The generated outputs were checked for:
+
+- Complete seasonal weather coverage
+- NDVI observation quality and valid-pixel coverage
+- Five-year analytical summary consistency
+- 2024 rainfall, GDD and NDVI regression results
+- Dashboard PNG image integrity
+
+A formal automated test suite is not included.
+
+### Limitations
+
+The solution uses sparse Sentinel-2 observations,
+mixed crop classifications, gridded weather data,
+a fixed seasonal window and a simplified 10 C
+base-temperature GDD model.
+
+Weather-NDVI associations describe temporal
+relationships rather than causation.
+
+The selected boundary was imported from an existing
+repository example after live boundary retrieval failed.
+
+See [Field-Season Storyline Guide](FIELD_SEASON_STORYLINE.md)
+for detailed methodology and limitations.
